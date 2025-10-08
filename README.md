@@ -2,6 +2,8 @@
 
 This Go-based web application serves as the frontend for the M365 Email Viewer project. It provides a user interface to browse, search, and view emails backed up by the M365 Email Backup and Indexing Tool. The application connects to a Bleve search index and encrypted email files stored locally, allowing users to view email details, search through emails, and download attachments or multiple emails as a ZIP file.
 
+![Dashboard](image-1.png)
+
 ## Features
 
 - **User Dashboard**: Displays a list of all users in the organization, total storage used, and backup statistics.
