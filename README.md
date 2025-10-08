@@ -45,6 +45,7 @@ project-root/
 ## Installation
 
 1. Clone the repository containing the web application.
+1b. Rename the repo folder to `email-viewer-web`
 2. Navigate to the `email-viewer-web` directory.
 3. Install the Go dependencies:
 
