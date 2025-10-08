@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Archive Dashboard</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .card-icon { font-size: 3rem; opacity: 0.3; }
+        .card { transition: transform .2s; }
+        .card:hover { transform: scale(1.02); }
+        .list-group-item-action:hover { background-color: #e9ecef; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <header class="text-center mb-5">
+            <h1><i class="bi bi-speedometer2"></i> Email Archive Dashboard</h1>
+            <p class="lead text-muted">A summary of all downloaded email data.</p>
+        </header>
+
+        {{if .Metadata}}
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Storage</h5>
+                            <h2 class="card-text font-weight-bold">{{.TotalStorage}}</h2>
+                        </div>
+                        <i class="bi bi-hdd-stack card-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Archived Users</h5>
+                            <h2 class="card-text font-weight-bold">{{.Metadata.TotalUsers}}</h2>
+                        </div>
+                        <i class="bi bi-people card-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Messages</h5>
+                            <h2 class="card-text font-weight-bold">{{.StatTotalMessages}}</h2>
+                            {{if .Metadata}}
+                                <small class="text-muted">({{.Metadata.TotalEmails}} in last backup)</small>
+                            {{end}}
+                        </div>
+                        <i class="bi bi-envelope card-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Last Backup</h5>
+                            <p class="card-text font-weight-bold" id="local-time" data-utc-time="{{.Metadata.CompletionTime.Format "2006-01-02T15:04:05Z"}}">
+                                Loading...
+                            </p>
+                        </div>
+                        <i class="bi bi-clock-history card-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{if .Metadata.Issues}}
+        <div class="mb-4">
+            <p>
+                <button class="btn btn-warning w-100" type="button" data-toggle="collapse" data-target="#issues-list">
+                    <i class="bi bi-exclamation-triangle-fill"></i> View {{len .Metadata.Issues}} Backup Issue(s)
+                </button>
+            </p>
+            <div class="collapse" id="issues-list">
+                <ul class="list-group">
+                    {{range .Metadata.Issues}}
+                    <li class="list-group-item list-group-item-warning">
+                        <strong>User:</strong> {{.User}}<br>
+                        <strong>Error:</strong> {{.Message}}
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+        </div>
+        {{end}}
+        {{else}}
+        <div class="alert alert-info">
+            Backup summary not available. Please run the downloader application to generate statistics.
+        </div>
+        {{end}}
+
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4><i class="bi bi-person-lines-fill"></i> Select a User to View Messages</h4>
+            </div>
+            <div class="list-group list-group-flush">
+                {{range .Users}}
+                    <a href="/messages?user={{.ID}}&sort=date&order=desc" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">{{.DisplayName}}</h5>
+                        </div>
+                        <p class="mb-1 text-muted">{{.UserPrincipalName}}</p>
+                    </a>
+                {{else}}
+                    <li class="list-group-item text-center text-muted">No users found. Please run the downloader.</li>
+                {{end}}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const timeElement = document.getElementById("local-time");
+            if (timeElement) {
+                const utcTime = timeElement.getAttribute("data-utc-time");
+                if (utcTime) {
+                    const localDate = new Date(utcTime);
+                    timeElement.textContent = localDate.toLocaleDateString() + ' ' + localDate.toLocaleTimeString();
+                } else {
+                     timeElement.textContent = "N/A";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

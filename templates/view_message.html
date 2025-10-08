@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Subject}}</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .email-header { background-color: #f8f9fa; padding: 1rem; border-radius: .25rem; }
+        .email-body { border: 1px solid #dee2e6; margin-top: 1rem; padding: 1rem; border-radius: .25rem; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="my-4 d-flex justify-content-between">
+            <a href="/messages?user={{.User.ID}}&sort=date&order=desc" class="btn btn-primary">Back to Messages</a>
+            <a href="/download?user={{.User.ID}}&message={{.ID}}" class="btn btn-outline-secondary">Export .eml</a>
+        </div>
+
+        <div class="email-header">
+            <h3>{{.Subject}}</h3>
+            <p class="mb-0"><strong>From:</strong> {{.From}}</p>
+            <p class="mb-0"><strong>To:</strong> {{.To}}</p>
+            <p class="mb-0 text-muted"><strong>Date:</strong> {{.Date | formatDate}}</p>
+        </div>
+
+        {{if .Attachments}}
+        <div class="attachments mt-3">
+            <h5>Attachments</h5>
+            <ul class="list-group">
+                {{range .Attachments}}
+                <li class="list-group-item">
+                    <a href="/attachment?user={{$.User.ID}}&message={{$.ID}}&attachment={{.FileName}}">{{.FileName}}</a>
+                    <span class="text-muted"> ({{.ContentType}})</span>
+                </li>
+                {{end}}
+            </ul>
+        </div>
+        {{end}}
+
+        <div class="email-body">
+            {{if .HTMLBody}}
+                {{.HTMLBody}}
+            {{else}}
+                <pre>{{.TextBody}}</pre>
+            {{end}}
+        </div>
+    </div>
+</body>
+</html>

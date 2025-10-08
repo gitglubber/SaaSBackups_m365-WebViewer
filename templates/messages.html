@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages for {{.User.DisplayName}}</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        .sort-link { color: #007bff; }
+        .sort-link.active { color: #000; font-weight: bold; }
+        /* Add a class for our timestamps */
+        .local-time { white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <h1 class="mt-4">Messages for {{.User.DisplayName}}</h1>
+        <p class="text-muted">{{.User.UserPrincipalName}}</p>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="/" class="btn btn-primary"><i class="bi bi-arrow-left-circle"></i> Back to Dashboard</a>
+            <button type="submit" form="downloadForm" class="btn btn-success"><i class="bi bi-download"></i> Download Selected</button>
+        </div>
+
+        <form action="/messages" method="GET" class="mb-4">
+            <input type="hidden" name="user" value="{{.User.ID}}">
+            <div class="input-group">
+                <input type="text" name="q" class="form-control" 
+                       placeholder="Search... (e.g., subject:report from:boss@corp.com +urgent)" 
+                       value="{{.SearchQuery}}">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" type="submit">Search</button>
+                </div>
+            </div>
+        </form>
+
+        <form action="/download-multiple" method="POST" id="downloadForm">
+            <input type="hidden" name="user" value="{{.User.ID}}">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 3%;"><input type="checkbox" id="selectAll"></th>
+                            {{$user := .User.ID}}
+                            {{$q := .SearchQuery}}
+                            
+                            {{$order := "asc"}}
+                            {{if and (or (eq .SortBy "date") (not .SortBy)) (eq .SortOrder "asc")}} {{$order = "desc"}} {{end}}
+                            <th scope="col" style="width: 15%;"><a class="sort-link {{if or (eq .SortBy "date") (not .SortBy)}}active{{end}}" href="/messages?user={{$user}}&q={{$q}}&sort=date&order={{$order}}">Date</a></th>
+                            
+                            {{$order = "asc"}}
+                            {{if and (eq .SortBy "from") (eq .SortOrder "asc")}} {{$order = "desc"}} {{end}}
+                            <th scope="col" style="width: 20%;"><a class="sort-link {{if eq .SortBy "from"}}active{{end}}" href="/messages?user={{$user}}&q={{$q}}&sort=from&order={{$order}}">From</a></th>
+                            
+                            {{$order = "asc"}}
+                            {{if and (eq .SortBy "to") (eq .SortOrder "asc")}} {{$order = "desc"}} {{end}}
+                            <th scope="col" style="width: 20%;"><a class="sort-link {{if eq .SortBy "to"}}active{{end}}" href="/messages?user={{$user}}&q={{$q}}&sort=to&order={{$order}}">To</a></th>
+                            
+                            {{$order = "asc"}}
+                            {{if and (eq .SortBy "subject") (eq .SortOrder "asc")}} {{$order = "desc"}} {{end}}
+                            <th scope="col"><a class="sort-link {{if eq .SortBy "subject"}}active{{end}}" href="/messages?user={{$user}}&q={{$q}}&sort=subject&order={{$order}}">Subject</a></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .Messages}}
+                        <tr>
+                            <td><input type="checkbox" class="message-checkbox" name="message_ids" value="{{.ID}}"></td>
+                            <td>
+                                <span class="local-time" data-utc-time="{{.Date.Format "2006-01-02T15:04:05Z"}}">
+                                    {{.Date.Format "2006-01-02"}}
+                                </span>
+                            </td>
+                            <td>{{.From | html}}</td>
+                            <td>{{.To | html}}</td>
+                            <td><a href="/view?user={{$.User.ID}}&message={{.ID}}">{{.Subject | html}}</a></td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No messages found.</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Select All checkbox logic
+        document.getElementById('selectAll').addEventListener('click', function(event) {
+            const checkboxes = document.querySelectorAll('.message-checkbox');
+            for (const checkbox of checkboxes) {
+                checkbox.checked = event.target.checked;
+            }
+        });
+
+        // Client-side date formatting logic
+        document.addEventListener("DOMContentLoaded", function() {
+            const timeElements = document.querySelectorAll(".local-time");
+            timeElements.forEach(function(element) {
+                const utcTime = element.getAttribute("data-utc-time");
+                if (utcTime && utcTime !== "0001-01-01T00:00:00Z") {
+                    const localDate = new Date(utcTime);
+                    element.textContent = localDate.toLocaleString();
+                } else {
+                    element.textContent = "N/A";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
