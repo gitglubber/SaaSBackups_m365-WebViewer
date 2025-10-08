@@ -1,5 +1,7 @@
 # M365 Email Viewer Web Application
 
+## The Downloader is required to be run first - also they both require the same key - for obvious reasons. https://github.com/gitglubber/SaaSBackups_m365
+
 This Go-based web application serves as the frontend for the M365 Email Viewer project. It provides a user interface to browse, search, and view emails backed up by the M365 Email Backup and Indexing Tool. The application connects to a Bleve search index and encrypted email files stored locally, allowing users to view email details, search through emails, and download attachments or multiple emails as a ZIP file.
 
 ![Dashboard](image-1.png)
@@ -129,6 +131,7 @@ ENCRYPTION_KEY="your-64-character-hex-encryption-key"
 - **Encryption Key**: The `ENCRYPTION_KEY` must be securely stored and never exposed. It is required to decrypt emails for viewing and downloading.
 - **File Permissions**: Ensure the `downloads` and `data` directories have restricted permissions to prevent unauthorized access to encrypted email files.
 - **HTTPS**: For production use, configure the server to use HTTPS to protect data in transit.
+- **Only Run The Web Interface When you need it, there is no authentication** 
 
 ## Troubleshooting
 
